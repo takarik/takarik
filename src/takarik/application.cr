@@ -133,6 +133,14 @@ module Takarik
       def initialize(@before_upgrade : Proc(HTTP::Server::Context, Bool)?, @ws_handler : HTTP::WebSocketHandler)
       end
 
+      # HTTP::Server wires the middleware chain through `next=` on the handlers
+      # it is given. Forward it to the wrapped handler so non-upgrade requests
+      # reach the dispatcher instead of dying with the default 404.
+      def next=(handler : HTTP::Handler | HTTP::Handler::HandlerProc | Nil)
+        @next = handler
+        @ws_handler.next = handler
+      end
+
       def call(context)
         request = context.request
         is_ws = request.headers["Upgrade"]?.try(&.downcase) == "websocket"
