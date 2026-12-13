@@ -294,9 +294,9 @@ describe Takarik::Dispatcher do
       context = create_dispatcher_context("GET", "/lifecycle")
 
       # Track timing like the dispatcher does
-      start_time = Time.monotonic
+      start_time = Time.instant
       dispatcher.dispatch(context)
-      duration = Time.monotonic - start_time
+      duration = Time.instant - start_time
 
       # Verify the request was processed
       context.response.status.should eq(HTTP::Status::OK)
