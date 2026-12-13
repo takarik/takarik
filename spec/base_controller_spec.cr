@@ -4,20 +4,22 @@ require "json"
 
 # Create test controllers for specs
 class TestBaseController < Takarik::BaseController
-  actions :index, :show, :create, :custom_action
-
+  @[Route]
   def index
     render plain: "index action"
   end
 
+  @[Route]
   def show
     render json: {"id" => params["id"]}
   end
 
+  @[Route]
   def create
     render status: :created
   end
 
+  @[Route]
   def custom_action
     render plain: "custom action executed"
   end
@@ -51,8 +53,7 @@ class TestBaseController < Takarik::BaseController
 end
 
 class InheritedController < TestBaseController
-  actions :inherited_action
-
+  @[Route]
   def inherited_action
     render plain: "inherited action works"
   end
@@ -218,13 +219,31 @@ describe Takarik::BaseController do
     end
   end
 
-  describe "action macro" do
-    it "generates dispatch method with listed actions" do
+  describe "@[Route] annotation" do
+    it "generates dispatch method for annotated methods" do
       context = create_test_context
       controller = TestBaseController.new(context, {} of String => String)
 
       # Should respond to all defined actions without errors
       controller.dispatch(:index)
+      controller.context.response.status.should eq(HTTP::Status::OK)
+    end
+
+    it "does not dispatch methods without @[Route]" do
+      context = create_test_context
+      controller = TestBaseController.new(context, {} of String => String)
+
+      controller.dispatch(:public_redirect_to)
+
+      controller.context.response.status.should eq(HTTP::Status::NOT_FOUND)
+    end
+
+    it "dispatches actions inherited from a parent controller" do
+      context = create_test_context
+      controller = InheritedController.new(context, {} of String => String)
+
+      controller.dispatch(:index)
+
       controller.context.response.status.should eq(HTTP::Status::OK)
     end
   end

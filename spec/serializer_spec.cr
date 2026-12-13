@@ -105,28 +105,30 @@ end
 # --- Controller integration ---------------------------------------------------
 
 private class SerializerTestController < Takarik::BaseController
-  actions :show_auto_json, :show_explicit_json, :show_jsonapi, :show_jsonapi_explicit,
-    :show_jsonapi_explicit_unregistered_flavor, :show_jsonapi_named,
-    :index_jsonapi, :index_jsonapi_explicit, :create_from_payload
 
+  @[Route]
   def show_auto_json
     render json: SpecUser.new(name: "Alice", id: 1_i64)
   end
 
+  @[Route]
   def show_explicit_json
     render json: SpecUser.new(name: "Alice", id: 1_i64), serializer: UserSerializer
   end
 
+  @[Route]
   def show_jsonapi
     render jsonapi: SpecUser.new(name: "Dan", id: 3_i64, active: true)
   end
 
+  @[Route]
   def show_jsonapi_explicit
     # Class-based explicit serializer: dispatched directly via __takarik_entry,
     # ignoring whatever JSON-API serializer is registered for SpecUser.
     render jsonapi: SpecUser.new(name: "Erin", id: 4_i64, active: true), serializer: ApiUserSerializer
   end
 
+  @[Route]
   def show_jsonapi_explicit_unregistered_flavor
     # Even though Api::UserSerializer-like JSON-API serializers are registered
     # for this model, passing the plain serializer class must use IT:
@@ -134,19 +136,23 @@ private class SerializerTestController < Takarik::BaseController
     render jsonapi: SpecUser.new(name: "Finn", id: 5_i64), serializer: UserSerializer
   end
 
+  @[Route]
   def show_jsonapi_named
     # String form: looked up among registered serializers by class name.
     render jsonapi: SpecUser.new(name: "Gus", id: 6_i64), serializer: "ApiUserSerializer"
   end
 
+  @[Route]
   def index_jsonapi
     render jsonapi: [SpecUser.new(name: "A", id: 1_i64), SpecUser.new(name: "B", id: 2_i64)]
   end
 
+  @[Route]
   def index_jsonapi_explicit
     render jsonapi: [SpecUser.new(name: "X", id: 8_i64)], serializer: ApiUserSerializer
   end
 
+  @[Route]
   def create_from_payload
     # In a real app, takarik-data (ORM) would own attribute assignment;
     # here we apply the deserialized attributes manually.

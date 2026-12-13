@@ -2,68 +2,79 @@ require "./spec_helper"
 
 # Create test controllers for specs
 class TestController < Takarik::BaseController
-  actions :index, :show, :create, :update, :destroy, :new, :edit, :custom
-
+  @[Route]
   def index
     render plain: "index"
   end
 
+  @[Route]
   def show
     render plain: "show"
   end
 
+  @[Route]
   def create
     render plain: "create"
   end
 
+  @[Route]
   def update
     render plain: "update"
   end
 
+  @[Route]
   def destroy
     render plain: "destroy"
   end
 
+  @[Route]
   def new
     render plain: "new"
   end
 
+  @[Route]
   def edit
     render plain: "edit"
   end
 
+  @[Route]
   def custom
     render plain: "custom"
   end
 end
 
 class UsersController < Takarik::BaseController
-  actions :index, :show, :create, :update, :destroy, :new, :edit
-
+  @[Route]
   def index
     render plain: "users index"
   end
 
+  @[Route]
   def show
     render plain: "users show"
   end
 
+  @[Route]
   def create
     render plain: "users create"
   end
 
+  @[Route]
   def update
     render plain: "users update"
   end
 
+  @[Route]
   def destroy
     render plain: "users destroy"
   end
 
+  @[Route]
   def new
     render plain: "users new"
   end
 
+  @[Route]
   def edit
     render plain: "users edit"
   end

@@ -234,12 +234,12 @@ end
 
 # Test controller for application specs
 class TestApplicationController < Takarik::BaseController
-  actions :index, :create
-
+  @[Route]
   def index
     render plain: "application test index"
   end
 
+  @[Route]
   def create
     render status: :created
   end

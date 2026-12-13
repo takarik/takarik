@@ -4,7 +4,6 @@ require "./spec_helper"
 class CallbackTestController < Takarik::BaseController
   include Takarik::Callbacks
 
-  actions :index, :show, :create, :update, :destroy, :special_action
 
   property before_calls : Array(String) = [] of String
   property after_calls : Array(String) = [] of String
@@ -17,31 +16,37 @@ class CallbackTestController < Takarik::BaseController
   after_action :log_response
   after_action :cleanup_session, only: [:destroy]
 
+  @[Route]
   def index
     @action_calls << "index"
     render plain: "index"
   end
 
+  @[Route]
   def show
     @action_calls << "show"
     render plain: "show"
   end
 
+  @[Route]
   def create
     @action_calls << "create"
     render status: :created
   end
 
+  @[Route]
   def update
     @action_calls << "update"
     render plain: "update"
   end
 
+  @[Route]
   def destroy
     @action_calls << "destroy"
     render status: :no_content
   end
 
+  @[Route]
   def special_action
     @action_calls << "special_action"
     render plain: "special"
@@ -75,7 +80,6 @@ end
 class CallbackTestControllerIndividualDSL < Takarik::BaseController
   include Takarik::Callbacks
 
-  actions :index, :show, :create, :update, :destroy, :special_action
 
   property before_calls : Array(String) = [] of String
   property after_calls : Array(String) = [] of String
@@ -89,31 +93,37 @@ class CallbackTestControllerIndividualDSL < Takarik::BaseController
   after_action :log_response
   after_action :cleanup_session, only: [:destroy]
 
+  @[Route]
   def index
     @action_calls << "index"
     render plain: "index"
   end
 
+  @[Route]
   def show
     @action_calls << "show"
     render plain: "show"
   end
 
+  @[Route]
   def create
     @action_calls << "create"
     render status: :created
   end
 
+  @[Route]
   def update
     @action_calls << "update"
     render plain: "update"
   end
 
+  @[Route]
   def destroy
     @action_calls << "destroy"
     render status: :no_content
   end
 
+  @[Route]
   def special_action
     @action_calls << "special_action"
     render plain: "special"
@@ -146,7 +156,6 @@ end
 class HaltingCallbackController < Takarik::BaseController
   include Takarik::Callbacks
 
-  actions :open_action, :protected_action, :admin_action
 
   property before_calls : Array(String) = [] of String
   property after_calls : Array(String) = [] of String
@@ -158,16 +167,19 @@ class HaltingCallbackController < Takarik::BaseController
 
   after_action :always_cleanup
 
+  @[Route]
   def open_action
     @action_calls << "open_action"
     render plain: "open"
   end
 
+  @[Route]
   def protected_action
     @action_calls << "protected_action"
     render plain: "protected"
   end
 
+  @[Route]
   def admin_action
     @action_calls << "admin_action"
     render plain: "admin"
@@ -197,7 +209,6 @@ end
 class HaltingCallbackControllerIndividualDSL < Takarik::BaseController
   include Takarik::Callbacks
 
-  actions :open_action, :protected_action, :admin_action
 
   property before_calls : Array(String) = [] of String
   property after_calls : Array(String) = [] of String
@@ -210,16 +221,19 @@ class HaltingCallbackControllerIndividualDSL < Takarik::BaseController
 
   after_action :always_cleanup
 
+  @[Route]
   def open_action
     @action_calls << "open_action"
     render plain: "open"
   end
 
+  @[Route]
   def protected_action
     @action_calls << "protected_action"
     render plain: "protected"
   end
 
+  @[Route]
   def admin_action
     @action_calls << "admin_action"
     render plain: "admin"
@@ -248,7 +262,6 @@ end
 class ExceptFilterController < Takarik::BaseController
   include Takarik::Callbacks
 
-  actions :public_action, :private_action, :special_action
 
   property before_calls : Array(String) = [] of String
   property after_calls : Array(String) = [] of String
@@ -257,14 +270,17 @@ class ExceptFilterController < Takarik::BaseController
 
   after_action :track_usage, except: [:special_action]
 
+  @[Route]
   def public_action
     render plain: "public"
   end
 
+  @[Route]
   def private_action
     render plain: "private"
   end
 
+  @[Route]
   def special_action
     render plain: "special"
   end
@@ -282,7 +298,6 @@ end
 class MultipleCallbackController < Takarik::BaseController
   include Takarik::Callbacks
 
-  actions :test_action
 
   property callback_order : Array(String) = [] of String
 
@@ -294,6 +309,7 @@ class MultipleCallbackController < Takarik::BaseController
   after_action :second_after
   after_action :third_after
 
+  @[Route]
   def test_action
     @callback_order << "action"
     render plain: "test"
@@ -331,7 +347,6 @@ end
 class MultipleCallbackControllerIndividualDSL < Takarik::BaseController
   include Takarik::Callbacks
 
-  actions :test_action
 
   property callback_order : Array(String) = [] of String
 
@@ -344,6 +359,7 @@ class MultipleCallbackControllerIndividualDSL < Takarik::BaseController
   after_action :second_after
   after_action :third_after
 
+  @[Route]
   def test_action
     @callback_order << "action"
     render plain: "test"
@@ -378,8 +394,7 @@ class MultipleCallbackControllerIndividualDSL < Takarik::BaseController
 end
 
 class NoCallbackController < Takarik::BaseController
-  actions :simple_action
-
+  @[Route]
   def simple_action
     render plain: "simple"
   end

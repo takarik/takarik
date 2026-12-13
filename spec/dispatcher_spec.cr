@@ -3,36 +3,42 @@ require "http/server"
 
 # Create test controllers for dispatcher specs
 class DispatcherTestController < Takarik::BaseController
-  actions :index, :show, :create, :error_action, :new, :edit, :update, :destroy
-
+  @[Route]
   def index
     render plain: "index response"
   end
 
+  @[Route]
   def show
     render json: {"id" => params["id"], "action" => "show"}
   end
 
+  @[Route]
   def create
     render status: :created
   end
 
+  @[Route]
   def new
     render plain: "new form"
   end
 
+  @[Route]
   def edit
     render plain: "edit form"
   end
 
+  @[Route]
   def update
     render plain: "updated"
   end
 
+  @[Route]
   def destroy
     render status: :no_content
   end
 
+  @[Route]
   def error_action
     raise "Test error"
   end

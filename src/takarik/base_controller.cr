@@ -8,6 +8,19 @@ require "./configuration"
 require "log"
 
 module Takarik
+  # Marks a controller method as a routable action:
+  #
+  #     class PostsController < Takarik::BaseController
+  #       @[Route]
+  #       def index; end
+  #
+  #       # Also registers a view: renders ./app/views/posts/about.ecr
+  #       # (requires `ecr` and `render view: :about`).
+  #       @[Route(view: true)]
+  #       def about; render view: :about; end
+  #     end
+  annotation Route; end
+
   abstract class BaseController
     include Callbacks
 
@@ -346,21 +359,66 @@ module Takarik
       Router.path_for(route_name.to_s, params)
     end
 
-    macro actions(*actions)
-      def dispatch(action_name : Symbol)
-        @current_action_name = action_name
+    # Generates `dispatch` (and `render_view`, when any method is annotated
+    # with `@[Route(view: true)]`) for every subclass from methods annotated
+    # with `@[Route]`, including ones inherited from parent controllers.
+    macro inherited
+      macro finished
+        \{% views = [] of Nil %}
+        \{% for klass in [@type] + @type.ancestors %}
+          \{% for m in klass.methods %}
+            \{% if (ann = m.annotation(Takarik::Route)) && ann[:view] %}
+              \{% views << {name: m.name.stringify, path: klass.name.stringify.gsub(/Controller$/, "").underscore} %}
+            \{% end %}
+          \{% end %}
+        \{% end %}
 
-        case action_name
-        {% for action in actions %}
-        when {{action}}
-          {{action.id}}()
-        {% end %}
-        else
-          response.status = :not_found
-          response.content_type = "text/plain"
-          response.print "Unknown action '#{action_name}' in #{self.class.name}"
+        \{% unless views.empty? %}
+        def render_view(view : Symbol, locals : Hash(Symbol | String, ::JSON::Any) = {} of Symbol => ::JSON::Any, layout : Symbol? = nil)
+          view_content = case view
+          \{% seen = [] of String %}
+          \{% for v in views %}
+            \{% unless seen.includes?(v[:name]) %}
+              \{% seen << v[:name] %}
+          when :\{{v[:name].id}}
+            ECR.render("./app/views/\{{v[:path].id}}/\{{v[:name].id}}.ecr")
+            \{% end %}
+          \{% end %}
+          else
+            raise "Unknown view: #{view}"
+          end
+
+          if layout && responds_to?(:render_layout)
+            render_layout(layout, view_content, locals)
+          else
+            view_content
+          end
+        end
+        \{% end %}
+
+        def dispatch(action_name : Symbol)
+          @current_action_name = action_name
+
+          case action_name
+          \{% seen = [] of String %}
+          \{% for klass in [@type] + @type.ancestors %}
+            \{% for m in klass.methods %}
+              \{% if m.annotation(Takarik::Route) && !seen.includes?(m.name.stringify) %}
+                \{% seen << m.name.stringify %}
+          when :\{{m.name}}
+            \{{m.name}}()
+              \{% end %}
+            \{% end %}
+          \{% end %}
+          else
+            response.status = :not_found
+            response.content_type = "text/plain"
+            response.print "Unknown action '#{action_name}' in #{self.class.name}"
+          end
         end
       end
     end
   end
 end
+
+alias Route = Takarik::Route

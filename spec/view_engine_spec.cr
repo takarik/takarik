@@ -31,7 +31,6 @@ end
 
 # Test controllers for view engine specs
 class ViewEngineTestController < Takarik::BaseController
-  actions :index, :show, :custom
 
   # Mock render_view method instead of using ECR
   def render_view(view : Symbol, locals : Hash(Symbol | String, ::JSON::Any) = {} of Symbol | String => ::JSON::Any, layout : Symbol? = nil)
@@ -59,14 +58,17 @@ class ViewEngineTestController < Takarik::BaseController
     end
   end
 
+  @[Route]
   def index
     render view: :index
   end
 
+  @[Route]
   def show
     render view: :show, locals: {"id" => JSON::Any.new("123")} of Symbol | String => JSON::Any
   end
 
+  @[Route]
   def custom
     render view: :custom, locals: {
       "title" => JSON::Any.new("Custom Title"),
@@ -85,7 +87,6 @@ class ViewEngineTestController < Takarik::BaseController
 end
 
 class MinimalViewController < Takarik::BaseController
-  actions :simple
 
   # Mock render_view method
   def render_view(view : Symbol, locals : Hash(Symbol | String, ::JSON::Any) = {} of Symbol | String => ::JSON::Any, layout : Symbol? = nil)
@@ -97,14 +98,14 @@ class MinimalViewController < Takarik::BaseController
     end
   end
 
+  @[Route]
   def simple
     render view: :simple
   end
 end
 
 class NoViewsController < Takarik::BaseController
-  actions :plain_action
-
+  @[Route]
   def plain_action
     render plain: "No views here"
   end
@@ -157,7 +158,7 @@ describe "Takarik::Views" do
   end
 
   describe "ECRRenderer module" do
-    describe "views macro" do
+    describe "@[Route(view: true)]" do
       it "generates render_view method when included" do
         # Test that including ECRRenderer provides render_view capability
         # We can't test actual ECR compilation without template files
@@ -375,7 +376,7 @@ describe "Takarik::Views" do
   end
 
   describe "ECRRenderer macro edge cases" do
-    it "handles controllers without views macro" do
+    it "handles controllers without view-annotated routes" do
       controller = NoViewsController.new(create_test_context, {} of String => String)
 
       # Should not have render_view method
