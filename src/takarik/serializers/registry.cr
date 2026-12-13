@@ -35,37 +35,14 @@ module Takarik
     # ```
     macro register(serializer)
       {% begin %}
-        {% base = serializer.resolve %}
-        {% for _depth in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] %}
-          {% if base.type_vars.size == 0 %}
-            {% sc = base.superclass %}
-            {% if sc.is_a?(TypeNode) %}
-              {% base = sc %}
-            {% end %}
-          {% end %}
-        {% end %}
-        {% unless base.type_vars.size == 1 %}
+        {% resolved = serializer.resolve %}
+        {% chain = [resolved] + resolved.ancestors %}
+        {% base = chain.find { |a| a.class? && a.type_vars.size > 0 } %}
+        {% unless base && base.type_vars.size == 1 %}
           {% raise "#{serializer} must inherit from a bound generic serializer (e.g. Serializer(User) or JSONAPI::Serializer(User))" %}
         {% end %}
         {% model = base.type_vars[0] %}
-        {% api_chain = false %}
-        {% ancestor = serializer.resolve %}
-        {% done = false %}
-        {% for _depth in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] %}
-          {% unless done %}
-            {% if ancestor.name.starts_with?("Takarik::JSONAPI::Serializer") %}
-              {% api_chain = true %}
-              {% done = true %}
-            {% else %}
-              {% sc = ancestor.superclass %}
-              {% if sc.is_a?(TypeNode) %}
-                {% ancestor = sc %}
-              {% else %}
-                {% done = true %}
-              {% end %}
-            {% end %}
-          {% end %}
-        {% end %}
+        {% api_chain = chain.any?(&.name.starts_with?("Takarik::JSONAPI::Serializer")) %}
         {% if api_chain %}
           ::Takarik::Serializers.store_api(
             {{model.stringify}}, ::Takarik::Serializers::Entry.new(

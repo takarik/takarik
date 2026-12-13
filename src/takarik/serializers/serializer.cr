@@ -63,13 +63,9 @@ module Takarik
     # never render targets.
     macro inherited
       {% begin %}
-        {% base = @type %}
-        {% for _depth in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] %}
-          {% if base.type_vars.size == 0 && (sc = base.superclass).is_a?(TypeNode) %}
-            {% base = sc %}
-          {% end %}
-        {% end %}
-        {% model = base.type_vars.size == 1 ? base.type_vars[0] : nil %}
+        {% chain = [@type] + @type.ancestors %}
+        {% base = chain.find { |a| a.class? && a.type_vars.size > 0 } %}
+        {% model = base && base.type_vars.size == 1 ? base.type_vars[0] : nil %}
         {% unless model.nil? || !model.is_a?(TypeNode) || @type.abstract? %}
           ::Takarik::Serializers.register({{@type}})
 
