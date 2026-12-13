@@ -438,7 +438,7 @@ def create_test_controller
   ViewEngineTestController.new(create_test_context, {} of String => String)
 end
 
-def create_test_context
+private def create_test_context
   request = HTTP::Request.new("GET", "/")
   response_io = IO::Memory.new
   response = HTTP::Server::Response.new(response_io)

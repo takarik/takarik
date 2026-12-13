@@ -669,7 +669,7 @@ describe Takarik::Callbacks do
 end
 
 # Helper method for creating test contexts
-def create_test_context
+private def create_test_context
   request = HTTP::Request.new("GET", "/")
   response_io = IO::Memory.new
   response = HTTP::Server::Response.new(response_io)

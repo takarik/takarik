@@ -59,7 +59,7 @@ class InheritedController < TestBaseController
 end
 
 # Helper to create mock HTTP contexts with proper IO setup
-def create_test_context(method = "GET", path = "/", body = nil, headers = HTTP::Headers.new, query_string = "")
+private def create_test_context(method = "GET", path = "/", body = nil, headers = HTTP::Headers.new, query_string = "")
   # Create request
   request_uri = path
   request_uri += "?#{query_string}" unless query_string.empty?
